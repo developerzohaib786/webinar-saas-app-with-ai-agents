@@ -18,7 +18,8 @@ export async function onAuthenticateUser() {
     if (userExists) {
      return{
         status:200,
-        message:"User already exists"
+        message:"User already exists",
+        user: userExists
      }
     }
 
@@ -41,7 +42,8 @@ export async function onAuthenticateUser() {
 
     return{
         status:201,
-        message:"User created successfully"
+        message:"User created successfully",
+        user: newUser
     }
    } catch (error) {
      console.log('Error in onAuthenticateUser:', error);

@@ -30,7 +30,9 @@ const page = () => {
     link="/webinars"
   />
 </div>
-<div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-6 rounded-xl bg-background-10">
+
+  </div>
+  <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-6 rounded-xl bg-background-10">
    <FeatureSectionLayout
     heading="See how far along are your potential customers"
     link="/lead"
@@ -57,7 +59,6 @@ const page = () => {
     </div>
 </FeatureSectionLayout>
 </div>
-  </div>
 </div>
   )
 }

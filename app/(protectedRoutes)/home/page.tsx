@@ -5,11 +5,13 @@ import FeatureCard from './_components/FeatureCard';
 import { Upload, Webcam } from 'lucide-react';
 import Image from 'next/image';
 import FeatureSectionLayout from './_components/FeatureSectionLayout';
+import { potentialCustomer } from '@/lib/data';
+import UserInfoCard from '@/components/ui/ReuseableComponents/UserInfoCard';
 
 const page = () => {
   return (
 <div className="w-full mx-auto h-full">
-  <div className="w-full flex flex-col sm:flex-row
+  <div className="w-full pt-10 flex flex-col sm:flex-row
     justify-between items-start gap-14"
   >
     <div className="space-y-6">
@@ -57,6 +59,21 @@ const page = () => {
             </div>
         </div>
     </div>
+</FeatureSectionLayout>
+   <FeatureSectionLayout
+    heading="See the list of your current customers"
+    link="/pipeline"
+>
+  <div className='flex gap-4 items-center h-full w-full justify-center relative flex-wrap'>
+    {potentialCustomer.slice(0, 2).map((customer,index) => (
+      <><UserInfoCard key={index} customer={customer} tags={customer.tags} /><Image
+        src='/featurecard.png'
+        alt='info-card'
+        width={350}
+        height={350}
+        className='object-cover rounded-xl absolute px-5 mb-28 hidden sm:flex backdrop-blur-[20px' /></>
+      ))}
+  </div>
 </FeatureSectionLayout>
 </div>
 </div>

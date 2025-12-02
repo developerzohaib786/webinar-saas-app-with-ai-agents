@@ -6,6 +6,7 @@ import React from 'react'
 import { sidebarData } from '@/lib/data'
 import {
   Tooltip,
+  TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip'
@@ -35,6 +36,9 @@ export const Sidebar = () => {
               <item.icon/>
               </Link>
               </TooltipTrigger>
+              <TooltipContent side='right'>
+                <span className='text-xm'>{item.title}</span>
+              </TooltipContent>
               </Tooltip>
               </TooltipProvider>
         ))}

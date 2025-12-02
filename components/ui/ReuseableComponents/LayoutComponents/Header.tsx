@@ -8,6 +8,7 @@ import { Button } from '../../button';
 import { ArrowLeft } from 'lucide-react';
 import { CloudLightningIcon} from 'lucide-react';
 import PurpleIcon from '@/components/ui/ReuseableComponents/PurpleIcon/index';
+import UseWebinarButton from '@/components/ui/ReuseableComponents/CreateWebinarButton/index';
 
 
 
@@ -36,6 +37,8 @@ const Header = ({user}: Props) => {
             <CloudLightningIcon/>
             </PurpleIcon>
             </div>
+                        <UseWebinarButton />
+
     </div>
   )
 }

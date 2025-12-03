@@ -2,187 +2,187 @@ import { validateAdditionalInfo, validationResult, validateBasicInfo, validateCT
 import { CtaTypeEnum } from "@prisma/client";
 import { create } from "zustand";
 
-type WebinarFormState={
-   basicInfo:{
-      webinarName?:string;
-      description?:string;
-      date?:string;
-      time?:string;
-      timeFormat?:'AM' | 'PM';
+export type WebinarFormState = {
+   basicInfo: {
+      webinarName?: string;
+      description?: string;
+      date?: string;
+      time?: string;
+      timeFormat?: 'AM' | 'PM';
    };
    cta: {
-  ctaLabel?: string
-  tags?: string[]
-  ctaType: CtaTypeEnum
-  aiAgent?: string
-  priceId?: string
-};
-additionalInfo: {
-  lockChat?: boolean
-  couponCode?: string
-  couponEnabled?: boolean
-}; 
+      ctaLabel?: string
+      tags?: string[]
+      ctaType: CtaTypeEnum
+      aiAgent?: string
+      priceId?: string
+   };
+   additionalInfo: {
+      lockChat?: boolean
+      couponCode?: string
+      couponEnabled?: boolean
+   };
 }
 
 const initialState: WebinarFormState = {
-  basicInfo: {
-    webinarName: "",
-    description: "",
-    date: undefined,
-    time: "",
-    timeFormat: "AM",
-  },
-  cta: {
-    ctaLabel: "",
-    tags: [],
-    ctaType: "BOOK_A_CALL",
-    aiAgent: "",
-    priceId: "",
-  },
-  additionalInfo: {
-    lockChat: false,
-    couponCode: "",
-    couponEnabled: false,
-  },
+   basicInfo: {
+      webinarName: "",
+      description: "",
+      date: undefined,
+      time: "",
+      timeFormat: "AM",
+   },
+   cta: {
+      ctaLabel: "",
+      tags: [],
+      ctaType: "BOOK_A_CALL",
+      aiAgent: "",
+      priceId: "",
+   },
+   additionalInfo: {
+      lockChat: false,
+      couponCode: "",
+      couponEnabled: false,
+   },
 };
 
-type ValidationState={
-   basicInfo:{
+type ValidationState = {
+   basicInfo: {
       valid: boolean;
       errors: validationErrors;
    };
-   cta:{
+   cta: {
       valid: boolean;
       errors: validationErrors;
    };
-   additionalInfo:{
+   additionalInfo: {
       valid: boolean;
       errors: validationErrors;
    };
 }
 
-type WebinarStore={
+type WebinarStore = {
 
    isModelOpen: boolean;
-   isComplete:boolean;
-   isSubmitting:boolean;
-   formData:WebinarFormState;
-   validation:ValidationState;
+   isComplete: boolean;
+   isSubmitting: boolean;
+   formData: WebinarFormState;
+   validation: ValidationState;
 
-   setModelOpen:(open:boolean)=>void;
-   setComplete:(complete:boolean)=>void;
-   setSubmitting:(submitting:boolean)=>void;
+   setModelOpen: (open: boolean) => void;
+   setComplete: (complete: boolean) => void;
+   setSubmitting: (submitting: boolean) => void;
 
-   updateBasicInfoField:<K extends keyof WebinarFormState['basicInfo']>(
-   field:K, 
-   value:WebinarFormState['basicInfo'][K]
-   )=>void;
+   updateBasicInfoField: <K extends keyof WebinarFormState['basicInfo']>(
+      field: K,
+      value: WebinarFormState['basicInfo'][K]
+   ) => void;
 
-   updateCTAField:<K extends keyof WebinarFormState['cta']>(
-      field:K,
-      value:WebinarFormState['cta'][K]
-   )=>void;
+   updateCTAField: <K extends keyof WebinarFormState['cta']>(
+      field: K,
+      value: WebinarFormState['cta'][K]
+   ) => void;
 
-   updateAdditionalInfoField:<K extends keyof WebinarFormState['additionalInfo']>(
-      field:K,
-      value:WebinarFormState['additionalInfo'][K]
-   )=>void;
+   updateAdditionalInfoField: <K extends keyof WebinarFormState['additionalInfo']>(
+      field: K,
+      value: WebinarFormState['additionalInfo'][K]
+   ) => void;
 
-   validateStep:(stepId: keyof WebinarFormState)=>boolean;
+   validateStep: (stepId: keyof WebinarFormState) => boolean;
 
-   getStepValidationErrors:(stepId: keyof WebinarFormState)=>validationErrors;
+   getStepValidationErrors: (stepId: keyof WebinarFormState) => validationErrors;
 
-   resetForm:()=>void;
+   resetForm: () => void;
 }
 
-const initialValidation:ValidationState={
-   basicInfo:{
-      valid:false,
-      errors:{},
+const initialValidation: ValidationState = {
+   basicInfo: {
+      valid: false,
+      errors: {},
    },
-   cta:{
-      valid:false,
-      errors:{},
+   cta: {
+      valid: false,
+      errors: {},
    },
-   additionalInfo:{
-      valid:true,
-      errors:{},
+   additionalInfo: {
+      valid: true,
+      errors: {},
    },
 }
 
-export const useWebinarStore = create<WebinarStore>((set,get) => ({
-   isModelOpen:false,
-   isComplete:false,
-   isSubmitting:false,
+export const useWebinarStore = create<WebinarStore>((set, get) => ({
+   isModelOpen: false,
+   isComplete: false,
+   isSubmitting: false,
    formData: initialState,
-   validation:initialValidation,
+   validation: initialValidation,
 
    setModelOpen: (open: boolean) => set({ isModelOpen: open }),
    setComplete: (complete: boolean) => set({ isComplete: complete }),
    setSubmitting: (submitting: boolean) => set({ isSubmitting: submitting }),
 
    updateBasicInfoField: (field, value) =>
-     set((state) => {
-       const newBasicInfo = {...state.formData.basicInfo, [field]: value};
+      set((state) => {
+         const newBasicInfo = { ...state.formData.basicInfo, [field]: value };
 
-       const validationResult = validateBasicInfo(newBasicInfo);
+         const validationResult = validateBasicInfo(newBasicInfo);
 
-       return {
-         formData:{...state.formData, basicInfo: newBasicInfo},
-         validation:{
-            ...state.validation,
-            basicInfo: validationResult,
-         }
-       };
+         return {
+            formData: { ...state.formData, basicInfo: newBasicInfo },
+            validation: {
+               ...state.validation,
+               basicInfo: validationResult,
+            }
+         };
       }),
 
    updateCTAField: (field, value) =>
-     set((state) => {
-       const newCTA = {...state.formData.cta, [field]: value};
+      set((state) => {
+         const newCTA = { ...state.formData.cta, [field]: value };
 
-       const validationResult = validateCTA(newCTA);
+         const validationResult = validateCTA(newCTA);
 
-       return {
-         formData:{...state.formData, cta: newCTA},
-         validation:{
-            ...state.validation,
-            cta: validationResult,
-         }
-       };
+         return {
+            formData: { ...state.formData, cta: newCTA },
+            validation: {
+               ...state.validation,
+               cta: validationResult,
+            }
+         };
       }),
 
    updateAdditionalInfoField: (field, value) =>
-     set((state) => {
-       const newAdditionalInfo = {...state.formData.additionalInfo, [field]: value};
+      set((state) => {
+         const newAdditionalInfo = { ...state.formData.additionalInfo, [field]: value };
 
-       const validationResult = validateAdditionalInfo(newAdditionalInfo);
+         const validationResult = validateAdditionalInfo(newAdditionalInfo);
 
-       return {
-         formData:{...state.formData, additionalInfo: newAdditionalInfo},
-         validation:{
-            ...state.validation,
-            additionalInfo: validationResult,
-         }
-       };
+         return {
+            formData: { ...state.formData, additionalInfo: newAdditionalInfo },
+            validation: {
+               ...state.validation,
+               additionalInfo: validationResult,
+            }
+         };
       }),
 
    validateStep: (stepId: keyof WebinarFormState) => {
-      const {formData} = get();
+      const { formData } = get();
 
       let validationResult: validationResult;
 
-      if(stepId === 'basicInfo'){
+      if (stepId === 'basicInfo') {
          validationResult = validateBasicInfo(formData.basicInfo);
-      }else if(stepId === 'cta'){
+      } else if (stepId === 'cta') {
          validationResult = validateCTA(formData.cta);
-      }else if(stepId === 'additionalInfo'){
-       validationResult = validateAdditionalInfo(formData.additionalInfo);
+      } else if (stepId === 'additionalInfo') {
+         validationResult = validateAdditionalInfo(formData.additionalInfo);
       } else {
-        validationResult = { valid: false, errors: {} };
+         validationResult = { valid: false, errors: {} };
       }
 
       set((state) => ({
-         validation:{
+         validation: {
             ...state.validation,
             [stepId]: validationResult,
          }
@@ -195,11 +195,11 @@ export const useWebinarStore = create<WebinarStore>((set,get) => ({
       return get().validation[stepId].errors;
    },
 
-   resetForm: () => set({ 
-      isComplete:false,
-      isSubmitting:false,
+   resetForm: () => set({
+      isComplete: false,
+      isSubmitting: false,
       formData: initialState,
       validation: initialValidation,
-    }),
-       
+   }),
+
 }));

@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { AlertCircle, Check } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { Button } from '../../button';
+import { cn } from '@/lib/utils';
 
 type Step = {
   id: string;
@@ -38,6 +39,17 @@ const MultiStepForm = ({ steps, onComplete }: Props) => {
     }
   }
 
+  const handleNext = async () => {
+    setValidationError(null)
+    const isValid = validateStep(currentStep.id as keyof typeof formData)
+
+    if (!isValid) {
+    setValidationError('Please fill in all required fields')
+    return
+    }
+    if (!completedSteps.includes(currentStep.id)) {
+    setCompletedSteps([...completedSteps, currentStep.id]])
+    }
 
   return (
     <div className="flex flex-col justify-center items-center bg-[#27272A]/20 border border-border rounded-3xl overflow-hidden max-w-6xl mx-auto backdrop-blur-[106px]">

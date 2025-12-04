@@ -33,7 +33,7 @@ export const Sidebar = () => {
               <Link 
               href={item.link}
                className={`flex items-center gap-2 cursor-pointer rounded-lg  p-2 ${pathname.includes(item.link) ? 'iconBackground':''}`}>
-              <item.icon/>
+              <item.icon className="w-5 h-5"/>
               </Link>
               </TooltipTrigger>
               <TooltipContent side='right'>

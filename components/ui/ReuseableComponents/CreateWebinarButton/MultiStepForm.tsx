@@ -2,10 +2,13 @@
 import { useWebinarStore } from '@/store/useWebinarStore';
 import React from 'react'
 import { AnimatePresence, motion } from "framer-motion";
-import { AlertCircle, Check } from 'lucide-react';
+import { AlertCircle, Check, ChevronRight, Loader2 } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { Button } from '../../button';
 import { cn } from '@/lib/utils';
+import { createWebinar } from '@/actions/webinar';
+import { toast } from 'sonner';
+import { useRouter } from 'next/navigation';
 
 type Step = {
   id: string;
@@ -21,6 +24,7 @@ type Props = {
 
 const MultiStepForm = ({ steps, onComplete }: Props) => {
   const { formData, validateStep, setSubmitting, isSubmitting, setModelOpen } = useWebinarStore();
+  const router = useRouter();
 
   const [currentStepIndex, setCurrentStepIndex] = React.useState(0);
   const [completedSteps, setCompletedSteps] = React.useState<string[]>([]);
@@ -30,7 +34,7 @@ const MultiStepForm = ({ steps, onComplete }: Props) => {
   const isFirstStep = currentStepIndex === 0;
   const isLastStep = currentStepIndex === steps.length - 1;
 
-  const handleBack()=>{
+  const handleBack: React.MouseEventHandler<HTMLButtonElement> = () => {
     if (isFirstStep) {
       setModelOpen(false);
     }else{
@@ -48,8 +52,32 @@ const MultiStepForm = ({ steps, onComplete }: Props) => {
     return
     }
     if (!completedSteps.includes(currentStep.id)) {
-    setCompletedSteps([...completedSteps, currentStep.id]])
+    setCompletedSteps([...completedSteps, currentStep.id])
     }
+    if (isLastStep) {
+      try {
+        setSubmitting(true);
+        const result=await createWebinar(formData);
+        if (result.status === 200 && result.webinarId) {
+          toast.success('Webinar created successfully');
+          onComplete(result.webinarId);
+        } else {
+          toast.error(result.message || 'Failed to create webinar');
+          setValidationError(result.message);
+        }
+        router.refresh();
+      } catch (error) {
+        console.error('Error submitting webinar:', error);
+        toast.error('An unexpected error occurred');
+        setValidationError('Failed to create webinar. Please try again.');
+      }finally {
+        setSubmitting(false);
+      }
+    }
+    else {
+      setCurrentStepIndex(currentStepIndex + 1);
+    }
+  }
 
   return (
     <div className="flex flex-col justify-center items-center bg-[#27272A]/20 border border-border rounded-3xl overflow-hidden max-w-6xl mx-auto backdrop-blur-[106px]">

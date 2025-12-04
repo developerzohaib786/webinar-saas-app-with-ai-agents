@@ -17,7 +17,7 @@ const layout = async ({children}: Props) => {
     <div className='flex w-full min-h-screen'>
       {/* SideBar */}
       <Sidebar/>
-      <div className='flex flex-col w-full h-screen overflow-auto px-4 scroll-hide container mx-auto'>
+      <div className='flex flex-col w-full h-screen overflow-auto px-4 container mx-auto'>
         {/* Header */}
         <Header user={result.user}/>
         {children}

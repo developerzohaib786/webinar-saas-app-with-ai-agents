@@ -3,26 +3,27 @@
 import { revalidatePath } from "next/cache";
 import { onAuthenticateUser } from "./auth";
 import { WebinarFormState } from "@/store/useWebinarStore";
+import { prisma as prismaClient } from '@/lib/prismaClient';
 
 function combineDateTime(
     date: Date,
     timeStr: string,
     timeFormat: 'AM' | 'PM'
-): Date (
+): Date {
     const [hoursStr, minutesStr] = timeStr.split(':')
-let hours = Number.parseInt(hoursStr, 10)
-const minutes = Number.parseInt(minutesStr || '0', 10)
+    let hours = Number.parseInt(hoursStr, 10)
+    const minutes = Number.parseInt(minutesStr || '0', 10)
 
-// Convert to 24-hour format
-if (timeFormat === 'PM' && hours < 12) {
-    hours += 12
-} else if (timeFormat === 'AW' && hours === 12) {
-    hours = 0
-}
+    // Convert to 24-hour format
+    if (timeFormat === 'PM' && hours < 12) {
+        hours += 12
+    } else if (timeFormat === 'AM' && hours === 12) {
+        hours = 0
+    }
 
-const result = new Date(date){
-    result.setHours(hours, minutes, 0, 0)
-return result
+    const result = new Date(date);
+    result.setHours(hours, minutes, 0, 0);
+    return result;
 }
 
 
@@ -52,7 +53,7 @@ export const createWebinar = async (formData: WebinarFormState) => {
         }
 
         const combinedDateTime = combineDateTime(
-            formData.basicInfo.date,
+            new Date(formData.basicInfo.date),
             formData.basicInfo.time,
             formData.basicInfo.timeFormat || 'AM'
         )
@@ -88,15 +89,14 @@ export const createWebinar = async (formData: WebinarFormState) => {
         return {
             status: 200,
             message: 'Webinar created successfully',
-            webinar.id,
-            webinarId: webinar.id
+            webinarId: webinar.id,
             webinarLink: `/webinar/${webinar.id}`
         }
-        ) catch (error) {
-    console.error('Error creating webinar:', error)
-    return {
-        status: 500,
-        message: 'Internal Server Error'
+    } catch (error) {
+        console.error('Error creating webinar:', error)
+        return {
+            status: 500,
+            message: 'Internal Server Error'
+        }
     }
 }
-

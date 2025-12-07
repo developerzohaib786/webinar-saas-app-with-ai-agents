@@ -20,7 +20,7 @@ const layout = async ({children}: Props) => {
       <div className='flex flex-col w-full h-screen overflow-auto px-4 container mx-auto'>
         {/* Header */}
         <Header user={result.user}/>
-        {children}
+        <div className="flex-1 my-10 px-4">{children}</div>
       </div>
     </div>
   )

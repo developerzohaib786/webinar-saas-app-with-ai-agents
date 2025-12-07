@@ -119,7 +119,7 @@ const BasicInfoStep = (props: Props) => {
     <Calendar
     mode="single"
     selected={date}
-    onSelect={handleChange}
+    onSelect={handleDateChange}
     initialFocus 
     className='bg-background'
     disabled={(date)=>{

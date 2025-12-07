@@ -5,6 +5,8 @@ import React, { useState } from 'react'
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import MultiStepForm from './MultiStepForm';
 import BasicInfoStep from './BasicInfoStep';
+import CTAStep from './CTAStep';
+import AdditionalInfoStep from './AdditionalInfoStep';
 
 
 type Props = {
@@ -15,12 +17,26 @@ const CreateWebinarButton = (props: Props) => {
   const {isModelOpen, setModelOpen, isComplete, setComplete} = useWebinarStore();
   const [webinarLink, setWebinarLink] = useState<string>('');
   const steps=[
-    {
-      id:'basicInfo',
-      title:'Basic Information',
-      description:'Enter the basic information for your webinar',
-      component: <BasicInfoStep />,
-    }
+    // {
+    //   id:'basicInfo',
+    //   title:'Basic Information',
+    //   description:'Enter the basic information for your webinar',
+    //   component: <BasicInfoStep />,
+    // },
+    //  {
+    //   id:'cta',
+    //   title:'CTA',
+    //   description:'Please provide end-point for your customers through your webinar',
+    //   component: <CTAStep
+    //   assistants={[]}
+    //   stripeProducts={[]} />,
+    // },
+     {
+      id:'additionalInfo',
+      title:'Additional Information',
+      description:'Please fill out information about additional options if necessary',
+      component: <AdditionalInfoStep/>,
+    },
   ]
 
   const handleComplete=(webinarId:string)=>{

@@ -66,12 +66,15 @@ const page = () => {
 >
   <div className='flex gap-4 items-center h-full w-full justify-center relative flex-wrap'>
     {potentialCustomer.slice(0, 2).map((customer,index) => (
-      <><UserInfoCard key={index} customer={customer} tags={customer.tags} /><Image
+      <React.Fragment key={index}>
+        <UserInfoCard customer={customer} tags={customer.tags} />
+        <Image
         src='/featurecard.png'
         alt='info-card'
         width={350}
         height={350}
-        className='object-cover rounded-xl absolute px-5 mb-28 hidden sm:flex backdrop-blur-[20px' /></>
+        className='object-cover rounded-xl absolute px-5 mb-28 hidden sm:flex backdrop-blur-[20px' />
+      </React.Fragment>
       ))}
   </div>
 </FeatureSectionLayout>

@@ -1,6 +1,11 @@
+import { getWebinarAttendance } from '@/actions/attendance'
 import PageHeader from '@/components/ui/ReuseableComponents/PageHeader'
 import { HomeIcon, WebcamIcon, FileText } from 'lucide-react'
 import React from 'react'
+import PipelineLayout from './_components/PipelineLayout'
+import { AttendanceStatusEnum as AttendedTypeEnum } from '@prisma/client'
+import { formatColumnTitle } from './_components/utilis'
+
 
 type Props = {
   params: Promise<{
@@ -10,7 +15,13 @@ type Props = {
 
 const page = async ({ params }: Props) => {
   const { webinarId } = await params
-  //TODO show real data
+  const pipelineData=await getWebinarAttendance(webinarId);
+  
+  if(!pipelineData.data){
+    return <div className='text-3xl h-[400px] flex justify-center items-center'>
+      No attendance data found.
+      </div>
+  }
   return (
     <div className="w-full flex flex-col gap-8">
       <PageHeader
@@ -20,7 +31,7 @@ const page = async ({ params }: Props) => {
         heading='Keep track of all of your customers'
         placeholder='Search name, tag, or email'
       />
-    {/* <div className="flex overflow-x-auto pb-4 gap-4 md:gap-6">
+    <div className="flex overflow-x-auto pb-4 gap-4 md:gap-6">
     {Object.entries(pipelineData.data).map(([columnType, columnData]) => (
     <PipelineLayout
       key={columnType}
@@ -30,7 +41,7 @@ const page = async ({ params }: Props) => {
       tags={pipelineData.webinarTags}
     />
   ))}
-</div> */}
+</div>
     </div>
   )
 }

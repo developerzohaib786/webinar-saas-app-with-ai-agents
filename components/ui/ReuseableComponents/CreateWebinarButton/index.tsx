@@ -41,9 +41,7 @@ const CreateWebinarButton = (props: Props) => {
 
   const handleComplete=(webinarId:string)=>{
     setComplete(true);
-    setWebinarLink(
-      `${process.env.NEXT_PUBLIC_BASE_URL}/live-webinar/${'webinarId'}`
-    );
+    setWebinarLink(`${process.env.NEXT_PUBLIC_BASE_URL}/live-webinar/${'webinarId'}`);
   }
 
   return (

@@ -142,3 +142,88 @@ export const getWebinarAttendance = async (
             }
         }
     }
+
+export const registerAttendee = async ({
+  webinarId,
+  email,
+  name,
+}: {
+  webinarId: string
+  email: string
+  name: string
+ }) => {
+  try {
+    if (!webinarId || !email) {
+      return {
+        success: false,
+        status: 400,
+        message: 'Missing required parameters',
+      }
+    }
+
+    const webinar = await prismaClient.webinar.findUnique({
+      where: { id: webinarId },
+    })
+
+    if (!webinar) {
+      return { success: false, status: 404, message: 'webinar not found' }
+    }
+
+    let attendee = await prismaClient.attendee.findUnique({
+      where: { email },
+    })
+
+    if(!attendee){
+        attendee = await prismaClient.attendee.create({
+            data: {email, name},
+        })
+    }
+
+    const existingAttendance = await prismaClient.attendance.findFirst({
+      where: {
+        attendeeId: attendee.id,
+        webinarId:webinarId,
+      },
+      include: {
+        attendee: true,
+      },
+    })
+
+    if (existingAttendance) {
+      return {
+        success: true,
+        status: 200,
+        data: existingAttendance,
+        message: 'Attendee already registered for this webinar',
+      }
+    }
+
+     const attendance = await prismaClient.attendance.create({
+        data: {
+            status: AttendedTypeEnum.REGISTERED,
+            attendeeId: attendee.id,
+            webinarId: webinarId,
+        },
+        include: {
+            attendee: true,
+        },
+    });
+
+    revalidatePath(`/${webinarId}`);
+
+    return {
+      success: true,
+      status: 201,
+      data: attendance,
+      message: 'Attendee registered successfully',
+    }
+  } catch (error) {
+    console.error('Error registering attendee:', error)
+    return {
+        success: false,
+        status: 500,
+        error: 'Error registering attendee',
+        message: 'Internal Server Error',
+    }
+  }
+}

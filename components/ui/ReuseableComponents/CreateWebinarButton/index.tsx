@@ -29,8 +29,9 @@ const CreateWebinarButton = (props: Props) => {
       title:'CTA',
       description:'Please provide end-point for your customers through your webinar',
       component: <CTAStep
-      assistants={[]}
-      stripeProducts={[]} />,
+      // assistants={[]}
+      // stripeProducts={[]}
+       />,
     },
      {
       id:'additionalInfo',

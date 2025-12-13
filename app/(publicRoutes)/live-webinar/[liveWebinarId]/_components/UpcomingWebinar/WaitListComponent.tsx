@@ -1,9 +1,13 @@
 import { registerAttendee } from '@/actions/attendance';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
 import { useAttendeeStore } from '@/store/useAttendeeStore';
 import { WebinarStatusEnum } from '@prisma/client';
+import { Loader2 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import React, { useState } from 'react'
+import { toast } from 'sonner';
 
 type Props = {
     webinarId: string;
@@ -22,33 +26,50 @@ const WaitListComponent = ({
     const [submitted, setSubmitted] = useState(false);
     const [email, setEmail] = useState('');
     const [name, setName] = useState('');
+    const router = useRouter();
 
-    const setAttendee=useAttendeeStore();
+    const { setAttendee } = useAttendeeStore();
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setIsSubmitting(false);
         try {
-        const res=await registerAttendee({
-            email,
-            name, 
-            webinarId,
-        })
+            const res = await registerAttendee({
+                email,
+                name,
+                webinarId,
+            })
 
-        if(!res.success){
-            throw new Error(res.message || 'Registration failed');
-        }
+            if (!res.success) {
+                throw new Error(res.message || 'Registration failed');
+            }
 
-        // if(res.data?.user){
-        //    setAttendee({
-        //      id:res.data.user.id,
-        //     name:res.data.user.name,
-        //     email:res.data.user.email,
-        //     callStatus:'PENDING',
-        //    })        
-        // }
+            if (res.data?.attendee) {
+                setAttendee(res.data.attendee)
+            }
+            toast.success(
+                webinarStatus === WebinarStatusEnum.LIVE
+                    ? 'Successfully joined the webinar!'
+                    : 'Successfully joined the waitlist!'
+            );
+            setEmail('');
+            setName('');
+            setSubmitted(true);
+            setTimeout(() => {
+                setIsopen(false);
+                if (webinarStatus === WebinarStatusEnum.LIVE) {
+                    router.refresh();
+                }
+                if (onRegistered) onRegistered();
+            }, 1500);
+
         } catch (error) {
-            
+            console.error('Error submitting waitlist form:', error);
+            toast.error(
+                error instanceof Error ? error.message : 'An unexpected error occurred.'
+            );
+        } finally {
+            setIsSubmitting(false);
         }
     }
 
@@ -97,6 +118,48 @@ const WaitListComponent = ({
                         }
                     </DialogTitle>
                     <form onSubmit={handleSubmit} className="flex flex-col gap-4 w-full">
+                        {!submitted && (
+                            <React.Fragment>
+                                <Input
+                                    type="text"
+                                    placeholder="Your Name"
+                                    value={name}
+                                    onChange={(e) => setName(e.target.value)}
+                                    required
+                                />
+                                <Input
+                                    type="email"
+                                    placeholder="Your Email"
+                                    value={email}
+                                    onChange={(e) => setEmail(e.target.value)}
+                                    required
+                                />
+                            </React.Fragment>
+                        )}
+                        <Button
+                            type="submit"
+                            className="w-full"
+                            disabled={isSubmitting || submitted}
+                        >
+                            {isSubmitting ? (
+                                <>
+                                    <Loader2 className="animate-spin mr-2" />
+                                    {webinarStatus === WebinarStatusEnum.LIVE
+                                        ? 'Joining...'
+                                        : 'Registering...'}
+                                </>
+                            ) : submitted ? (
+                                webinarStatus === WebinarStatusEnum.LIVE ? (
+                                    "You're all set to join!"
+                                ) : (
+                                    "You've successfully joined the waitlist!"
+                                )
+                            ) : webinarStatus === WebinarStatusEnum.LIVE ? (
+                                'Join Now'
+                            ) : (
+                                'Join waitlist'
+                            )}
+                        </Button>
                     </form>
                 </DialogHeader>
             </DialogContent>

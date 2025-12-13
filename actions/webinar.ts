@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { onAuthenticateUser } from "./auth";
 import { WebinarFormState } from "@/store/useWebinarStore";
 import { prisma as prismaClient } from '@/lib/prismaClient';
+import { WebinarStatusEnum } from "@prisma/client";
 
 function combineDateTime(
     date: Date,
@@ -142,5 +143,39 @@ export const getWebinarById = async (webinarId: string) => {
   } catch (error) {
     console.error('Error fetching webinar:', error)
     throw new Error('Failed to fetch webinar')
+  }
+}
+
+export const changeWebinarStatus = async (
+  webinarId: string,
+  status: WebinarStatusEnum
+) => {
+  try {
+    const webinar = await prismaClient.webinar.update({
+      where: {
+        id: webinarId,
+      },
+      data: {
+        webinarStatus: status,
+      },
+    })
+
+    return {
+      status: 200,
+      success: true,
+      message: "Webinar status updated successfully",
+      data: webinar,
+    }
+  } catch (error) {
+    console.error("Error updating webinar status:", error)
+    return {
+      // NOTE: The return structure for the error is cut off in the image, 
+      // but it likely returns an object with status/success/error details.
+      // Based on common practice, it might look like this:
+      status: 500,
+      success: false,
+      message: "Failed to update webinar status",
+      error: error,
+    }
   }
 }

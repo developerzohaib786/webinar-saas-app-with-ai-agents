@@ -7,6 +7,7 @@ import MultiStepForm from './MultiStepForm';
 import BasicInfoStep from './BasicInfoStep';
 import CTAStep from './CTAStep';
 import AdditionalInfoStep from './AdditionalInfoStep';
+import SuccessStep from './SuccessStep';
 
 
 type Props = {
@@ -14,7 +15,7 @@ type Props = {
 }
 
 const CreateWebinarButton = (props: Props) => {
-  const {isModelOpen, setModelOpen, isComplete, setComplete} = useWebinarStore();
+  const {isModelOpen, setModelOpen, isComplete, setComplete, resetForm} = useWebinarStore();
   const [webinarLink, setWebinarLink] = useState<string>('');
   const steps=[
     {
@@ -39,6 +40,9 @@ const CreateWebinarButton = (props: Props) => {
     },
   ]
 
+  const hanldeCreateNew=()=>{
+    resetForm();
+  }
   const handleComplete=(webinarId:string)=>{
     setComplete(true);
     setWebinarLink(`${process.env.NEXT_PUBLIC_BASE_URL}/live-webinar/${'webinarId'}`);
@@ -58,7 +62,10 @@ onClick={()=>setModelOpen(true)}>
   {isComplete ? (
   <div className="bg-muted text-primary rounded-lg overflow-hidden">
     <DialogTitle className="sr-only">Webinar Created</DialogTitle>
-    {/* SuccessStep */}
+    <SuccessStep
+    webinarLink={webinarLink}
+    onCreateNew={()=>{hanldeCreateNew}}
+    />
   </div>
 ) : (
   <>

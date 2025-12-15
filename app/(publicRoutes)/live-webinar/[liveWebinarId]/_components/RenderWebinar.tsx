@@ -6,6 +6,8 @@ import WebinarUpcomingState from './UpcomingWebinar/WebinarUpcomingState';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAttendeeStore } from '@/store/useAttendeeStore';
 import { toast } from 'sonner';
+import LiveStreamState from './LiveWebinar/LiveStreamState';
+import { WebinarWithPresenter } from '@/lib/type';
 
 type Props = {
   apiKey: string;
@@ -13,7 +15,7 @@ type Props = {
   callId: string;
   user: User | null;
   error: string | undefined;
-  webinar: any;
+  webinar: WebinarWithPresenter;
 }
 
 const RenderWebinar = ({
@@ -50,13 +52,14 @@ const RenderWebinar = ({
         />
       ) : webinar.webinarStatus === WebinarStatusEnum.LIVE ? (
         <React.Fragment>
-          {user?.id === webinar.presenterId ? (
-            // <LiveStreamState
-            //   apiKey={apiKey}
-            //   token={token}
-            //   callId={callId}
-            // />
-            'live stream for presenter view coming soon'
+          {user?.id === webinar.presenterId && user ? (
+            <LiveStreamState
+              apiKey={apiKey}
+              token={token}
+              callId={callId}
+              webinar={webinar}
+              user={user}
+            />
           ) : (
             // Only show the participant view if they've registered
             attendee ? (

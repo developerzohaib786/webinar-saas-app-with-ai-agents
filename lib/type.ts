@@ -1,4 +1,5 @@
 import { Attendee, CtaTypeEnum } from "@prisma/client";
+import { Webinar, User } from '@prisma/client';
 
 export type validationErrors = Record<string, string>;
 
@@ -90,3 +91,7 @@ export type AttendanceData = {
   count: number;
   users:Attendee[];
 }
+
+export type WebinarWithPresenter = Webinar & {
+  presenter: User;
+};

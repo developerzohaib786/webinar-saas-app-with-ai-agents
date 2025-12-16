@@ -128,14 +128,7 @@ export const getWebinarById = async (webinarId: string) => {
     const webinar = await prismaClient.webinar.findUnique({
       where: { id: webinarId },
       include: {
-        presenter: {
-          select: {
-            id: true,
-            name: true,
-            profileImage: true,
-            stripeConnectId: true,
-          },
-        },
+        presenter: true,
       },
     })
 

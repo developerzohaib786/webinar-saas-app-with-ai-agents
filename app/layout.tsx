@@ -10,6 +10,7 @@ import {
   SignedOut,
   UserButton,
 } from '@clerk/nextjs';
+import { Toaster } from 'sonner';
 
 
 const geistSans = Geist({
@@ -45,6 +46,7 @@ export default function RootLayout({
             disableTransitionOnChange
           >
         {children}
+        <Toaster position="top-center" richColors />
           </ThemeProvider>
       </body>
     </html>

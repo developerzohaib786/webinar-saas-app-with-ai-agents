@@ -1,6 +1,7 @@
 import { Call, StreamCall, useStreamVideoClient } from '@stream-io/video-react-sdk';
 import React, { useEffect, useState } from 'react'
 import { WebinarWithPresenter } from '@/lib/type';
+import LivewebinarView from '../common/LivewebinarView';
 
 type Props = {
     callId: string;

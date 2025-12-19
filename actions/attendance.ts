@@ -3,6 +3,7 @@ import { AttendanceData } from '@/lib/type';
 import { AttendanceStatusEnum as AttendedTypeEnum, CtaTypeEnum } from '@prisma/client';
 import { prisma as prismaClient } from '@/lib/prismaClient';
 import { revalidatePath } from 'next/cache';
+import { create } from 'domain';
 
 export const getWebinarAttendance = async (
     webinarId: string,
@@ -17,6 +18,7 @@ export const getWebinarAttendance = async (
             select: {
                 id: true,
                 ctaType: true,
+                presenter: true,
                 tags: true,
                 _count: {
                     select: {
@@ -121,6 +123,8 @@ export const getWebinarAttendance = async (
                         attendedAt: attendance.attendedAt || attendance.registeredAt,
                         stripeConnectId: null,
                         callStatus: attendance.attendee.callStatus,
+                        createdAt: attendance.attendee.createdAt,
+                        updatedAt: attendance.attendee.updatedAt,
                     })) as any;
                 }
             }
@@ -132,6 +136,7 @@ export const getWebinarAttendance = async (
             data: result,
             ctaTypeEnum: webinar.ctaType,
             webinarTags: webinar.tags || [],
+            presenter: webinar.presenter,
         }
     } catch (error) {
         console.error('Error fetching webinar attendance:', error)

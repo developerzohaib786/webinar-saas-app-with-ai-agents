@@ -1,5 +1,6 @@
 import { onAuthenticateUser } from '@/actions/auth'
 import { getWebinarById } from '@/actions/webinar'
+import { getStreamIoToken, generateStreamChatToken } from '@/actions/stream'
 import React from 'react'
 import RenderWebinar from './_components/RenderWebinar'
 
@@ -25,8 +26,18 @@ const page = async ({ params, searchParams }: Props) => {
   const checkUser=await onAuthenticateUser();
 
   const apiKey=process.env.NEXT_PUBLIC_STREAM_API_KEY as string;
-  const token=process.env.STREAM_TOKEN as string;
-  const callId=process.env.NEXT_PUBLIC_STREAM_CALL_ID as string;
+  // Use the webinar ID as the call ID
+  const callId = webinarData.id;
+  
+  // Generate token dynamically for the authenticated user
+  let token = '';
+  if (checkUser.user) {
+    token = await getStreamIoToken({
+      id: checkUser.user.id,
+      name: checkUser.user.name,
+      email: checkUser.user.email,
+    } as any);
+  }
 
   return <div className='w-full min-h-screen mx-auto'>
     <RenderWebinar

@@ -5,9 +5,9 @@ const AuthCallBackPage = async () => {
   const result =  await onAuthenticateUser();
 
   if(result.status === 200 || result.status ===201){
-    redirect('/home');
+    return redirect('/home');
   } else {  
-    redirect('/');
+    return redirect('/');
   }
 }
 

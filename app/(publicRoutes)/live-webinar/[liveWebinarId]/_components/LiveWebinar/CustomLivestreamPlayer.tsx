@@ -9,6 +9,7 @@ type Props = {
     webinar: any;
     token: string;
     username: string;
+    userId: string;
 }
 
 const CustomLivestreamPlayer = ({
@@ -16,7 +17,8 @@ const CustomLivestreamPlayer = ({
     callType,
     webinar,
     token,
-    username
+    username,
+    userId
 }: Props) => {
 
     const client = useStreamVideoClient();
@@ -28,8 +30,19 @@ const CustomLivestreamPlayer = ({
 
         const myCall = client.call(callType, callId)
         setCall(myCall)
-        myCall.join().catch((e) => {
-            console.error('Failed to join call', e)
+        
+        // Host creates or gets the call for OBS/RTMP streaming
+        myCall.getOrCreate({
+            ring: false,
+            data: {
+                members: [],
+            },
+        }).then(async () => {
+            // For OBS streaming, just join without enabling browser camera/mic
+            // The stream comes from OBS via RTMP
+            return myCall.join();
+        }).catch((e) => {
+            console.error('Failed to create/join call', e)
         })
 
         return () => {
@@ -50,7 +63,7 @@ const CustomLivestreamPlayer = ({
             webinar={webinar}
             isHost={true}
             username={username}
-            userId={process.env.NEXT_PUBLIC_STREAM_USER_ID!}
+            userId={userId}
             userToken={token}
             />
         </StreamCall>

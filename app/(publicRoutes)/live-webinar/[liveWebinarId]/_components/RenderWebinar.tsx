@@ -8,6 +8,7 @@ import { useAttendeeStore } from '@/store/useAttendeeStore';
 import { toast } from 'sonner';
 import LiveStreamState from './LiveWebinar/LiveStreamState';
 import { WebinarWithPresenter } from '@/lib/type';
+import Participant from './Participants/Participant';
 
 type Props = {
   apiKey: string;
@@ -61,14 +62,12 @@ const RenderWebinar = ({
               user={user}
             />
           ) : (
-            // Only show the participant view if they've registered
             attendee ? (
-              // <Participant
-              //   apiKey={apiKey}
-              //   token={token}
-              //   callId={callId}
-              // />
-              'live stream for participant view coming soon'
+              <Participant
+                apiKey={apiKey}
+                webinar={webinar}
+                callId={callId}
+              />
             ) : (
               <WebinarUpcomingState
                 webinar={webinar}

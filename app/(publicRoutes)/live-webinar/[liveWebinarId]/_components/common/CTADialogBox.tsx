@@ -6,6 +6,7 @@ import { ChevronRight, Loader2, Play } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { DialogClose } from '@radix-ui/react-dialog'
 import { toast } from 'sonner'
+// import { createCheckoutLink } from '@/actions/stripe'
 
 type Props = {
   open?: boolean
@@ -43,9 +44,18 @@ const CTADialogBox = ({
         webinar.id,
         true
       )
+
+      // if(!session.sessionUrl){
+      //   throw new Error('No session URL found')
+      // }
+
+      // window.open(session.sessionUrl, '_blank')
     }
     } catch (error) {
-      
+      console.error('Error handling CTA click:', error)
+      toast.error('Failed to process your request. Please try again.')
+    } finally {
+      setLoading(false)   
     }
   }
   
@@ -110,3 +120,7 @@ const CTADialogBox = ({
 }
 
 export default CTADialogBox
+
+function createCheckoutLink(priceId: string, stripeConnectId: string, userId: string, id: string, arg4: boolean) {
+  throw new Error('Function not implemented.')
+}

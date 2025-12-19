@@ -1,14 +1,15 @@
 'use client';
 import { WebinarWithPresenter } from '@/lib/type';
-import { User, Users } from 'lucide-react';
+import { User, Users, Mic, MicOff, Video, VideoOff } from 'lucide-react';
 import { MessageSquare } from 'lucide-react';
-import { ParticipantView, useCallStateHooks } from '@stream-io/video-react-sdk';
+import { ParticipantView, useCallStateHooks, useCall, LivestreamPlayer } from '@stream-io/video-react-sdk';
 import React, { useEffect, useState } from 'react'
 import { StreamChat } from 'stream-chat'
 import { Chat, Channel, MessageList, MessageInput } from 'stream-chat-react'
 import { CtaTypeEnum } from '@prisma/client';
 import { Button } from '@/components/ui/button';
 import 'stream-chat-react/dist/css/v2/index.css';
+import CTADialogBox from './CTADialogBox';
 
 type Props = {
   showChat: boolean;
@@ -33,11 +34,46 @@ const LivewebinarView = ({
   const [chatClient, setChatClient] = useState<StreamChat | null>(null);
   const [channel, setChannel] = useState<any>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [isCameraMuted, setIsCameraMuted] = useState(false);
+  const [isMicMuted, setIsMicMuted] = useState(false);
 
   const { useParticipantCount, useParticipants } = useCallStateHooks();
   const viewerCount = useParticipantCount();
   const participants = useParticipants();
   const hostParticipant = participants.length > 0 ? participants[0] : null;
+
+  // Get the call instance for camera and microphone controls
+  const call = useCall();
+
+  const toggleCamera = async () => {
+    if (!call) return;
+    try {
+      if (isCameraMuted) {
+        await call.camera.enable();
+        setIsCameraMuted(false);
+      } else {
+        await call.camera.disable();
+        setIsCameraMuted(true);
+      }
+    } catch (error) {
+      console.error('Failed to toggle camera:', error);
+    }
+  };
+
+  const toggleMicrophone = async () => {
+    if (!call) return;
+    try {
+      if (isMicMuted) {
+        await call.microphone.enable();
+        setIsMicMuted(false);
+      } else {
+        await call.microphone.disable();
+        setIsMicMuted(true);
+      }
+    } catch (error) {
+      console.error('Failed to toggle microphone:', error);
+    }
+  };
 
   useEffect(() => {
     if (chatClient && channel) {
@@ -49,39 +85,6 @@ const LivewebinarView = ({
     }
   }, [chatClient, channel, isHost]);
 
-   useEffect(() => {
-    const initChat = async () => {
-      const client = StreamChat.getInstance(
-        process.env.NEXT_PUBLIC_STREAM_API_KEY!
-      )
-
-      await client.connectUser(
-        {
-          id: userId,
-          name: username,
-        },
-        userToken
-      )
-
-      const channel = client.channel('livestream', webinar.id, {
-        name: webinar.title,
-      })
-
-      await channel.watch()
-      setChatClient(client);
-      setChannel(channel);
-    }
-
-    initChat();
-
-    return () => {
-      if (chatClient) {
-        chatClient.disconnectUser();
-      }
-    }
-  }, [userId, userToken, username, webinar.id, webinar.title]);
-
-  
   useEffect(() => {
     const initChat = async () => {
       try {
@@ -89,15 +92,12 @@ const LivewebinarView = ({
           process.env.NEXT_PUBLIC_STREAM_API_KEY!
         )
 
-        // Use devToken for development - generates token automatically based on userId
-        const token = client.devToken(userId);
-
         await client.connectUser(
           {
             id: userId,
             name: username,
           },
-          token
+          userToken
         )
 
         const channel = client.channel('livestream', webinar.id, {
@@ -119,7 +119,7 @@ const LivewebinarView = ({
         chatClient.disconnectUser().catch(console.error);
       }
     }
-  }, [userId, username, webinar.id, webinar.title]);
+  }, [userId, userToken, username, webinar.id, webinar.title]);
 
 
   const handleCtaButtonClick = async () => {
@@ -166,24 +166,12 @@ const LivewebinarView = ({
       <div className="flex flex-1 p-2 gap-2 overflow-hidden min-h-[500px] max-h-[80vh]">
         <div className="flex-1 rounded-lg overflow-hidden border border-border flex flex-col bg-card">
           <div className="flex-1 relative overflow-hidden">
-            {hostParticipant ? (
-              <div className="w-full h-full">
-                <ParticipantView
-                  participant={hostParticipant}
-                  className="w-full h-full object-cover max-w-full"
-                />
-              </div>
-            ) : (
-              <div className="w-full h-full flex items-center justify-center text-muted-foreground flex-col space-y-4">
-                <div className="w-24 h-24 rounded-full bg-muted flex items-center justify-center">
-                  <Users
-                    size={40}
-                    className="text-muted-foreground"
-                  />
-                </div>
-                <p>Waiting for stream to start...</p>
-              </div>
-            )}
+            {/* Use LivestreamPlayer for RTMP/OBS streams */}
+            <div className="w-full h-full">
+              <LivestreamPlayer 
+                className="w-full h-full object-cover"
+              />
+            </div>
             {isHost && (
               <div className="absolute top-2 right-2 bg-black bg-opacity-50 text-white text-xs px-2 py-1 rounded">
                 You are streaming as {username}
@@ -199,7 +187,10 @@ const LivewebinarView = ({
             </div>
 
             {isHost && (
-              <div className="flex items-center space-x-1">
+              <div className="flex items-center space-x-2">
+                <div className="text-xs text-muted-foreground px-3 py-1 bg-muted rounded-full">
+                  Streaming from OBS
+                </div>
                 <Button
                   onClick={handleCtaButtonClick}>
                   {webinar.ctaType === CtaTypeEnum.BOOK_A_CALL

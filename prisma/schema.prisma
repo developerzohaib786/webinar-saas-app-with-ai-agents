@@ -59,6 +59,30 @@ enum CallStatusEnum {
   CANCELED
 }
 
+enum AppointmentStatusEnum {
+  PENDING
+  CONFIRMED
+  CANCELLED
+}
+
+model Appointment {
+  id            String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  customerName  String                @db.VarChar(255)
+  customerPhone String                @db.VarChar(50)
+  customerEmail String?               @db.VarChar(255)
+  date          DateTime
+  time          String                @db.VarChar(10)
+  serviceType   String                @db.VarChar(255)
+  status        AppointmentStatusEnum @default(PENDING)
+  notes         String?               @db.Text
+  createdAt     DateTime              @default(now())
+  updatedAt     DateTime              @updatedAt
+
+  @@index([date])
+  @@index([status])
+  @@index([customerPhone])
+}
+
 model Webinar {
   id              String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   title           String            @db.VarChar(255)

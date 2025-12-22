@@ -1,6 +1,6 @@
 'use client';
 import { WebinarWithPresenter } from '@/lib/type';
-import { User, Users, Mic, MicOff, Video, VideoOff } from 'lucide-react';
+import { User, Users, Mic, MicOff, Video, VideoOff, Loader2 } from 'lucide-react';
 import { MessageSquare } from 'lucide-react';
 import { ParticipantView, useCallStateHooks, useCall, LivestreamPlayer } from '@stream-io/video-react-sdk';
 import React, { useEffect, useState } from 'react'
@@ -10,6 +10,9 @@ import { CtaTypeEnum } from '@prisma/client';
 import { Button } from '@/components/ui/button';
 import 'stream-chat-react/dist/css/v2/index.css';
 import CTADialogBox from './CTADialogBox';
+import { changeWebinarStatus } from '@/actions/webinar';
+import { useRouter } from 'next/navigation';
+import { toast } from 'sonner';
 
 type Props = {
   showChat: boolean;
@@ -36,11 +39,13 @@ const LivewebinarView = ({
   const [dialogOpen, setDialogOpen] = useState(false);
   const [isCameraMuted, setIsCameraMuted] = useState(false);
   const [isMicMuted, setIsMicMuted] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   const { useParticipantCount, useParticipants } = useCallStateHooks();
   const viewerCount = useParticipantCount();
   const participants = useParticipants();
   const hostParticipant = participants.length > 0 ? participants[0] : null;
+  const router = useRouter();
 
   // Get the call instance for camera and microphone controls
   const call = useCall();
@@ -122,6 +127,24 @@ const LivewebinarView = ({
   }, [userId, userToken, username, webinar.id, webinar.title]);
 
 
+  const handleEndStream = async () => {
+    setLoading(true);
+    try {
+      // Add your end stream logic here
+      const res = await changeWebinarStatus(webinar.id, 'ENDED');
+      if (!res.success) {
+        throw new Error(res.message || 'Failed to end webinar');
+      }
+      router.refresh();
+      toast.success('Stream ended successfully');
+    } catch (error) {
+      console.error('Failed to end stream:', error);
+      toast.error('Failed to end stream');
+    } finally {
+      setLoading(false);
+    }
+  }
+
   const handleCtaButtonClick = async () => {
     if (!channel) return
     console.log('CTA button clicked', channel)
@@ -131,7 +154,7 @@ const LivewebinarView = ({
   }
 
 
-  if(!chatClient || !channel) return null;
+  if (!chatClient || !channel) return null;
 
   return (
     <div>
@@ -168,7 +191,7 @@ const LivewebinarView = ({
           <div className="flex-1 relative overflow-hidden">
             {/* Use LivestreamPlayer for RTMP/OBS streams */}
             <div className="w-full h-full">
-              <LivestreamPlayer 
+              <LivestreamPlayer
                 className="w-full h-full object-cover"
               />
             </div>
@@ -188,9 +211,16 @@ const LivewebinarView = ({
 
             {isHost && (
               <div className="flex items-center space-x-2">
-                <div className="text-xs text-muted-foreground px-3 py-1 bg-muted rounded-full">
-                  Streaming from OBS
-                </div>
+                <Button onClick={handleEndStream} disabled={loading}>
+                  {loading ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Loading...
+                    </>
+                  ) : (
+                    "End Stream"
+                  )}
+                </Button>
                 <Button
                   onClick={handleCtaButtonClick}>
                   {webinar.ctaType === CtaTypeEnum.BOOK_A_CALL

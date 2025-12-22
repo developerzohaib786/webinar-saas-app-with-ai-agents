@@ -7,6 +7,7 @@ import { HomeIcon, WebcamIcon, FileText } from 'lucide-react'
 import { redirect } from 'next/navigation'
 import React from 'react'
 import WebinarCard from './_components/WebinarCard'
+import Link from 'next/link'
 
 type Props = {
   searchParams: Promise<{
@@ -15,6 +16,7 @@ type Props = {
 }
 
 const page = async ({ searchParams }: Props) => {
+  const { webinarStatus } = await searchParams;
   const checkUser = await onAuthenticateUser();
   if (!checkUser.user) {
     redirect('/sign-in');
@@ -35,17 +37,17 @@ const page = async ({ searchParams }: Props) => {
           <TabsTrigger
             value='all'
             className='bg-secondary opacity-50 data-[state=active]:!opacity-100 px-8 py-4'>
-            All
+            <Link href='/webinars?webinarStatus=all'>All</Link>
           </TabsTrigger>
           <TabsTrigger
             value='upcoming'
             className='bg-secondary px-8 py-4'>
-            Upcoming
+            <Link href='/webinars?webinarStatus=upcoming'>Upcoming</Link>
           </TabsTrigger>
           <TabsTrigger
             value='ended'
             className='bg-secondary px-8 py-4'>
-            Ended
+            <Link href='/webinars?webinarStatus=ended'>Ended</Link>
           </TabsTrigger>
         </TabsList>
       </PageHeader>
@@ -66,6 +68,38 @@ const page = async ({ searchParams }: Props) => {
             className="w-full h-[200px] flex justify-center items-center text-primary font-semibold text-2xl col-span-12"
           >
             No Webinar found
+          </div>
+        )}
+      </TabsContent>
+      <TabsContent
+        value="upcoming"
+        className="w-full grid grid-cols-1 sm:grid-cols-3 xl:grid-cols-4 place-items-start place-content-start gap-x-6 gap-y-10"
+      >
+        {webinars?.length > 0 ? (
+          webinars.map((webinar: Webinar, index: number) => (
+            <WebinarCard
+              key={index}
+              webinar={webinar} />
+          ))
+        ) : (
+          <div
+            className='w-full h-[200px] flex justify-center items-center text-primary font-semibold text-2xl col-span-12'>
+            No Upcoming Webinar found
+          </div>
+        )}
+      </TabsContent>
+      <TabsContent
+        value="ended">
+        {webinars?.length > 0 ? (
+          webinars.map((webinar: Webinar, index: number) => (
+            <WebinarCard
+              key={index}
+              webinar={webinar} />
+          ))
+        ) : (
+          <div
+            className='w-full h-[200px] flex justify-center items-center text-primary font-semibold text-2xl col-span-12'>
+            No Ended Webinar found
           </div>
         )}
       </TabsContent>
